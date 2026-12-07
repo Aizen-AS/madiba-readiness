@@ -37,6 +37,7 @@ export default function Ecarts() {
   const [filtre, setFiltre] = useState('tous')
   const [criticite, setCriticite] = useState('')
   const [recherche, setRecherche] = useState('')
+  const [perimetre, setPerimetre] = useState('')
   const [nouveau, setNouveau] = useState({ description: '', zone: '', criticite: 'Majeure', critere_id: '' })
   const [message, setMessage] = useState('')
   const libelle = Object.fromEntries(criteres.map((c) => [c.id, `${c.id} · ${c.intitule}`]))
@@ -47,9 +48,10 @@ export default function Ecarts() {
       (e) =>
         (filtre === 'tous' || (filtre === 'libres' ? !e.critere_id : e.critere_id)) &&
         (!criticite || e.criticite === criticite) &&
+        (!perimetre || e.perimetre === perimetre) &&
         (!q || `${e.description} ${e.zone || ''} ${e.num_backlog || ''}`.toLowerCase().includes(q)),
     )
-  }, [ecarts, filtre, criticite, recherche])
+  }, [ecarts, filtre, criticite, recherche, perimetre])
 
   const nbLibres = ecarts.filter((e) => !e.critere_id).length
 
@@ -161,6 +163,12 @@ export default function Ecarts() {
           <option value="">Toutes criticités</option>
           <option>Critique</option><option>Majeure</option><option>Mineure</option>
         </select>
+        <select className="in" value={perimetre} onChange={(e) => setPerimetre(e.target.value)}>
+          <option value="">MADIBA et transversaux</option>
+          <option value="MADIBA">MADIBA uniquement</option>
+          <option value="Transversal">Transversaux (tous sites)</option>
+        </select>
+        <span className="mut petit">{liste.length} affiché{liste.length > 1 ? 's' : ''}</span>
       </div>
 
       {liste.length === 0 ? (
@@ -172,7 +180,13 @@ export default function Ecarts() {
             <tbody>
               {liste.map((e) => (
                 <tr key={e.id}>
-                  <td>{e.description}{e.num_backlog && <div className="mut petit">Backlog n° {e.num_backlog}</div>}</td>
+                  <td>
+                    {e.description}
+                    <div className="mut petit">
+                      {e.num_backlog && `Backlog n° ${e.num_backlog}`}
+                      {e.perimetre === 'Transversal' && <span className="tag" style={{ marginLeft: 6 }}>Transversal</span>}
+                    </div>
+                  </td>
                   <td>{e.zone || '—'}</td>
                   <td><span className={`chip c-${(e.criticite || '').toLowerCase()}`}>{e.criticite || '—'}</span></td>
                   <td>
